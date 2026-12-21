@@ -378,7 +378,7 @@ export const QuickEntry = memo(function QuickEntry({ games, submitEntry, onOpenP
                 maxLength={80}
                 placeholder="Payer name (e.g. Aarav)"
                 aria-label="Payer name"
-                className="input !py-2.5 !pl-9 !text-[14px]"
+                className="input !py-2.5 !pl-9 !text-[16px] sm:!text-[14px]"
               />
             </div>
             <div className="relative">
@@ -390,7 +390,7 @@ export const QuickEntry = memo(function QuickEntry({ games, submitEntry, onOpenP
                 maxLength={240}
                 placeholder="Note (e.g. 3 darts · Level 2)"
                 aria-label="Note"
-                className="input !py-2.5 !pl-9 !text-[14px]"
+                className="input !py-2.5 !pl-9 !text-[16px] sm:!text-[14px]"
               />
             </div>
             {mode === "UPI_MANUAL" ? (
@@ -406,7 +406,7 @@ export const QuickEntry = memo(function QuickEntry({ games, submitEntry, onOpenP
                   autoCapitalize="characters"
                   autoComplete="off"
                   spellCheck={false}
-                  className="input !py-2.5 !pl-9 font-mono !text-[13px]"
+                  className="input !py-2.5 !pl-9 font-mono !text-[16px] sm:!text-[13px]"
                 />
               </div>
             ) : null}

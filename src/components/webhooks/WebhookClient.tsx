@@ -455,7 +455,7 @@ export function WebhookClient({
 
       <div className="grid items-start gap-4 xl:grid-cols-12 xl:gap-5">
         {/* ── Left: connection, MacroDroid steps, templates ────────────────── */}
-        <div className="space-y-4 xl:col-span-5 xl:space-y-5">
+        <div className="min-w-0 space-y-4 xl:col-span-5 xl:space-y-5">
           {/* Endpoint & key */}
           <section className="card overflow-hidden" aria-label="Webhook endpoint and key">
             <div className="flex items-start gap-3 border-b border-line/80 bg-surface-2/60 px-4 py-4 sm:px-5">
@@ -661,7 +661,7 @@ export function WebhookClient({
         </div>
 
         {/* ── Right: simulator + response console ──────────────────────────── */}
-        <div className="space-y-4 xl:col-span-7 xl:space-y-5">
+        <div className="min-w-0 space-y-4 xl:col-span-7 xl:space-y-5">
           <section className="card overflow-hidden" aria-label="Live webhook simulator">
             <div className="flex flex-wrap items-start justify-between gap-3 border-b border-line/80 bg-surface-2/60 px-4 py-4 sm:px-5">
               <div className="flex items-start gap-3">

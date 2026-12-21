@@ -389,7 +389,7 @@ export function JudgeClient({
 
       {/* ── Payment mix + basis | Per-game + voided trail ────────────────── */}
       <div className="mt-4 grid items-start gap-4 sm:mt-5 xl:grid-cols-12 xl:gap-5">
-        <div className="space-y-4 xl:col-span-4 xl:space-y-5">
+        <div className="min-w-0 space-y-4 xl:col-span-4 xl:space-y-5">
           {/* Payment mix */}
           <section className="card overflow-hidden print:!break-inside-avoid" aria-label="Payment mix">
             <div className="border-b border-line/80 bg-surface-2/60 px-4 py-4 sm:px-5">
@@ -496,7 +496,7 @@ export function JudgeClient({
           </section>
         </div>
 
-        <div className="space-y-4 xl:col-span-8 xl:space-y-5">
+        <div className="min-w-0 space-y-4 xl:col-span-8 xl:space-y-5">
           {/* Per-game breakdown */}
           <section className="card overflow-hidden" aria-label="Per-game breakdown">
             <div className="flex flex-wrap items-start justify-between gap-3 border-b border-line/80 bg-surface-2/60 px-4 py-4 sm:px-5">

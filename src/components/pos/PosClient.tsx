@@ -232,11 +232,11 @@ export function PosClient({ initialDashboard, initialGames }: PosClientProps) {
       <KpiStrip summary={dashboard.summary} />
 
       <div className="grid items-start gap-4 xl:grid-cols-12 xl:gap-5">
-        <div className="space-y-4 xl:col-span-5 xl:space-y-5">
+        <div className="min-w-0 space-y-4 xl:col-span-5 xl:space-y-5">
           <QuickEntry games={games} submitEntry={submitEntry} onOpenPayout={openPayout} onOpenFree={openFree} />
           <SquadShortcut games={games} submitEntry={submitEntry} />
         </div>
-        <div className="xl:col-span-7">
+        <div className="min-w-0 xl:col-span-7">
           <Ledger
             transactions={dashboard.transactions}
             games={games}

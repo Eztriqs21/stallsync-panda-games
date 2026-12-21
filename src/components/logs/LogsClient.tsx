@@ -408,7 +408,7 @@ export function LogsClient({ initialLogs, initialStats, generatedAt }: LogsClien
                 aria-label="Search raw logs"
                 autoComplete="off"
                 spellCheck={false}
-                className="input !py-2 !pl-9 !pr-9 !text-[13px]"
+                className="input !py-2 !pl-9 !pr-9 !text-[16px] sm:!text-[13px]"
               />
               {query ? (
                 <button

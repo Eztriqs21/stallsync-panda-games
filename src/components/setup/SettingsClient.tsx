@@ -925,7 +925,7 @@ export function SettingsClient({ stall, initialGames }: { stall: StallDTO; initi
 
       <div className="grid items-start gap-4 xl:grid-cols-12 xl:gap-5">
         {/* ── Main: game menu ─────────────────────────────────────────────── */}
-        <section className="xl:col-span-8" aria-label="Game menu">
+        <section className="min-w-0 xl:col-span-8" aria-label="Game menu">
           <div className="mb-3 flex flex-wrap items-end justify-between gap-2">
             <div>
               <p className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.18em] text-ink-soft">
@@ -983,7 +983,7 @@ export function SettingsClient({ stall, initialGames }: { stall: StallDTO; initi
         </section>
 
         {/* ── Side: stall profile, webhook, rules ─────────────────────────── */}
-        <div className="space-y-4 xl:col-span-4 xl:space-y-5">
+        <div className="min-w-0 space-y-4 xl:col-span-4 xl:space-y-5">
           {/* Stall profile */}
           <section className="card overflow-hidden" aria-label="Stall profile">
             <div className="flex items-start gap-3 border-b border-line/80 bg-surface-2/60 px-4 py-4 sm:px-5">

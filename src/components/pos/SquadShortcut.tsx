@@ -100,7 +100,7 @@ export const SquadShortcut = memo(function SquadShortcut({ games, submitEntry }:
           maxLength={80}
           placeholder="Team / payer name (optional)"
           aria-label="Squad payer name"
-          className="input !py-2.5 !text-[13.5px]"
+          className="input !py-2.5 !text-[16px] sm:!text-[13.5px]"
         />
       </div>
 
