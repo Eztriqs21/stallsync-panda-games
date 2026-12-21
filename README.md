@@ -17,6 +17,8 @@ npm run dev
 
 Open <http://localhost:3000>. On first run the app automatically migrates and seeds the database at `data/stallsync.sqlite`, so there is zero setup:
 
+> **Speed tip:** `npm run dev` compiles routes on demand and is only meant for editing. To use StallSync at full, production speed on a phone or desktop, run `npm run preview` (builds and starts the optimized server on <http://localhost:3000>). See [Performance & mobile](#performance--mobile).
+
 1. Click **Enter the Panda Games demo stall** on `/login` (demo login is on by default locally).
 2. You land on the register at `/pos`. Use the sidebar or bottom navigation to move between **POS**, **Hooks**, **Logs**, **Judge** and **Setup**.
 
@@ -306,12 +308,27 @@ Cells starting with `=`, `+`, `-`, `@`, tab or carriage return are prefixed with
 
 ---
 
+## Performance & mobile
+
+StallSync is tuned to feel instant on low-end Android phones, iPhones, tablets and desktops:
+
+- **Use production mode for the stall.** `npm run dev` compiles routes on demand and re-renders in Strict Mode. `npm run preview` (or `npm run build && npm start`) serves the optimized build with millisecond page loads and a much smaller client payload.
+- **One live stream per tab.** `useStallLive` is a module-level singleton: the shell and every page share one `EventSource("/api/stream")`, ref-counted with a short delayed teardown so navigation never reconnects. The server sends a heartbeat every 20 s and cleans up on client abort. The client falls back to 4-second polling only while the stream is actually disconnected **and** the tab is visible, reconnects immediately on focus, and stops all timers in background tabs.
+- **Minimal re-renders.** The register, ledger rows, logs, webhook console, KPI strip and modals are `memo`-ized with custom comparators. Dashboard, logs, webhook-log and judge summaries are compared by content signature, so identical responses never re-render the tree; realtime events are coalesced (~350 ms) before refreshing.
+- **No expensive CSS.** No `backdrop-filter` blur and no fixed-attachment backgrounds — the header, bottom nav, modals and cards use solid surfaces and small radial gradients. Long ledger and log lists use `content-visibility: auto` (`.cv-row`) so offscreen rows skip layout and paint.
+- **Shared timers and formatters.** One 30-second ticker drives every `RelativeTime` timestamp, and `Intl.NumberFormat` / `Intl.DateTimeFormat` instances are cached — never constructed per row.
+- **Touch-first mobile layout.** Safe-area insets (`env(safe-area-inset-*)`) on the header (top), bottom nav (bottom) and modals; export and fixed bars use `env(safe-area-inset-left/right)`; modals are sized in `dvh` with sticky header/footer; form controls are 16px on phones (no iOS focus zoom); tap targets are enlarged; `overflow-x: clip` and `text-size-adjust: 100%` prevent sideways scrolling; layouts stack from 320px phones up to desktop.
+- **Offline-tolerant register.** Manual sales are queued locally with their `clientRequestId` and `clientCreatedAt` and flushed automatically on reconnect (see [Offline register behavior](#offline-register-behavior)).
+
+---
+
 ## Testing & quality
 
 ```bash
 npm test             # 95 tests: parser (36), money/summary (8), lock (5), service integration (24), HTTP routes (22)
 npm run lint         # TypeScript strict type-check (tsc --noEmit)
 npm run build        # production build
+npm run preview      # production build + start on http://localhost:3000
 ```
 
 Test suites (Vitest, Node environment, isolated in-memory SQLite per test, real route handlers):
