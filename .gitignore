@@ -1,0 +1,12 @@
+node_modules
+.next
+out
+build
+coverage
+data/*.sqlite
+data/*.sqlite-*
+data/*.db
+.env*.local
+*.tsbuildinfo
+next-env.d.ts
+vitest.config.*.timestamp-*
