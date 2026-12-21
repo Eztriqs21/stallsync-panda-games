@@ -18,7 +18,13 @@ type LiveListener = (event: LiveEvent) => void;
  * - Reconnects automatically with a `reconnect` event after an error.
  * - Falls back to 4-second polling only while disconnected AND the tab is visible.
  * - Dispatches one shared `focus` event when the tab is brought back.
+ *
+ * On serverless hosts (Vercel) set NEXT_PUBLIC_DISABLE_LIVE_STREAM=1 at build time:
+ * in-memory pub/sub is not shared between instances, so the hook skips the stream
+ * and polls every 4 seconds while the tab is visible (the same fallback path).
  */
+const STREAM_DISABLED = process.env.NEXT_PUBLIC_DISABLE_LIVE_STREAM === "1";
+
 const eventListeners = new Set<LiveListener>();
 const connectionListeners = new Set<() => void>();
 
@@ -57,7 +63,10 @@ function setConnected(next: boolean): void {
 
 function syncPolling(): void {
   const shouldPoll =
-    consumerCount > 0 && !connected && typeof document !== "undefined" && document.visibilityState === "visible";
+    consumerCount > 0 &&
+    (STREAM_DISABLED || !connected) &&
+    typeof document !== "undefined" &&
+    document.visibilityState === "visible";
   if (shouldPoll) {
     if (pollTimer === null) {
       pollTimer = window.setInterval(() => emit({ type: "poll" }), POLL_MS);
@@ -69,7 +78,7 @@ function syncPolling(): void {
 }
 
 function connect(): void {
-  if (source || typeof window === "undefined" || typeof EventSource === "undefined") return;
+  if (STREAM_DISABLED || source || typeof window === "undefined" || typeof EventSource === "undefined") return;
   const es = new EventSource("/api/stream");
   source = es;
 
@@ -115,11 +124,13 @@ function handleFocusOrVisibility(): void {
   if (typeof document === "undefined") return;
   if (document.visibilityState === "visible" && consumerCount > 0) {
     // Browsers permanently close an EventSource after some proxy errors — revive it on return.
-    if (source && source.readyState === 2) {
-      source.close();
-      source = null;
+    if (!STREAM_DISABLED) {
+      if (source && source.readyState === 2) {
+        source.close();
+        source = null;
+      }
+      if (!source) connect();
     }
-    if (!source) connect();
     emit({ type: "focus" });
   }
   syncPolling();

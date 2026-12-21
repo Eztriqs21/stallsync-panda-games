@@ -10,3 +10,6 @@ data/*.db
 *.tsbuildinfo
 next-env.d.ts
 vitest.config.*.timestamp-*
+
+.vercel
+.env*

@@ -190,6 +190,7 @@ If the OS suspends MacroDroid, UPI credits stop auto-logging (cash and manual UP
 | `APP_ENCRYPTION_KEY` | Optional | falls back to `AUTH_SECRET` | Dedicated key for encrypting the recoverable webhook key. Changing either key invalidates existing encrypted webhook keys (rotate on `/webhooks`). |
 | `APP_URL` | Prod | auto-detected from request | Public base URL, e.g. `https://stalls.pandagames.example`. Used in the webhook URL, magic-link emails and docs. |
 | `ALLOW_DEMO_LOGIN` | Optional | `true` | Set `false` on a private production deployment to remove the one-tap demo sign-in. |
+| `NEXT_PUBLIC_DISABLE_LIVE_STREAM` | Optional | unset | Set to `1` on serverless hosts (e.g. Vercel) where in-memory SSE pub/sub cannot span instances; the UI then uses its 4-second polling fallback. Inlined at build time. Leave unset for long-running Node hosts to keep instant SSE updates. |
 | `ALLOW_DEV_MAGIC_LINKS` | Optional | `false` | Outside production, magic links are returned in the API/UI whenever `RESEND_API_KEY` is absent. In production this must be explicitly `true` to show dev links (only for trusted local `npm start` testing). |
 | `RESEND_API_KEY` | Optional | — | Enables real magic-link emails via Resend. Without it (and outside production), the sign-in link is shown in-app instead. |
 | `MAGIC_LINK_FROM` | Optional | `StallSync <onboarding@resend.dev>` | Verified sender for Resend magic-link emails. |
@@ -256,11 +257,14 @@ curl https://your-domain.example/api/health?action=ping
 
 ### Example: Vercel
 
-1. Push the repository to GitHub/GitLab and import it in Vercel (framework preset: Next.js, Node 20+).
-2. Add the production env vars above (use a pooled Neon/Supabase connection string for `DATABASE_URL`).
-3. Run `npm run db:migrate` once from your machine or CI with the production `DATABASE_URL` (Vercel's build command can stay `next build`; migrations are intentionally separate and idempotent).
-4. Deploy, set `APP_URL` to the final domain, open `/login`, sign in by magic link, copy the webhook URL/key on `/webhooks` into MacroDroid.
-5. Set your **human** webhook key from `/webhooks` after first sign-in if you prefer a key not present in any env file.
+1. Push the repository to GitHub/GitLab and import it in Vercel (framework preset: Next.js, Node 20+). The repo already includes [`vercel.json`](./vercel.json), which runs functions in `sin1` (Singapore) — change it if your database is in another region.
+2. **Database:** Vercel's filesystem is ephemeral, so connect a PostgreSQL database. The quickest free option is **Neon** from the Vercel Marketplace (Storage → Create Database → Neon, free plan). It adds `DATABASE_URL` to the project automatically. Use the pooled connection string.
+3. Add the production env vars above — use a pooled Neon/Supabase connection string for `DATABASE_URL`, set `APP_URL` to the final domain, and set `NEXT_PUBLIC_DISABLE_LIVE_STREAM=1`: serverless instances do not share the in-memory SSE hub, so the client polls every 4 seconds (same fallback path as a dropped stream) instead of holding a stream open. Leave it unset on a long-running Node server where SSE gives instant push.
+4. Run `npm run db:migrate` once from your machine or CI with the production `DATABASE_URL`, or simply let the first request auto-migrate and seed (idempotent). Vercel's build command can stay `next build`.
+5. Deploy, set `APP_URL` to the final domain, open `/login`, sign in by magic link (or keep `ALLOW_DEMO_LOGIN=true` for the one-tap demo stall), copy the webhook URL/key on `/webhooks` into MacroDroid.
+6. Set your **human** webhook key from `/webhooks` after first sign-in if you prefer a key not present in any env file.
+
+> **CLI shortcut:** `vercel link --yes --project <name>`, `vercel env add …`, then `vercel deploy --prod`.
 
 ---
 

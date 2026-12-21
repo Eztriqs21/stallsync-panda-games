@@ -14,6 +14,10 @@ const HEARTBEAT_MS = 20_000;
  * The dashboard still polls every 4 seconds as a fallback (and on reconnect).
  */
 export async function GET(req: NextRequest) {
+  // In-memory pub/sub is not shared across serverless instances (Vercel); clients poll instead.
+  if (process.env.VERCEL === "1" || process.env.NEXT_PUBLIC_DISABLE_LIVE_STREAM === "1") {
+    return new Response(null, { status: 204, headers: { "Cache-Control": "no-store" } });
+  }
   const appDb = await getAppDb();
   const ctx = await getSessionByToken(appDb, getCookieToken(req));
   if (!ctx?.stall) {
